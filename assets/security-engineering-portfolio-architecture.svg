@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="620" viewBox="0 0 1080 620" role="img" aria-labelledby="title desc">
+  <title id="title">Security Engineering Portfolio Architecture</title>
+  <desc id="desc">Three independent specialist repositories produce SaaS, Snowflake, and IAM findings that feed an offline or conceptual compliance evidence, risk, remediation, and reporting layer.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .panel { fill: #ffffff; stroke: #1f2937; stroke-width: 2; }
+      .panel-soft { fill: #eef6ff; stroke: #1f2937; stroke-width: 2; }
+      .title { fill: #111827; font-family: Arial, Helvetica, sans-serif; font-size: 30px; font-weight: 700; }
+      .subtitle { fill: #374151; font-family: Arial, Helvetica, sans-serif; font-size: 16px; }
+      .label { fill: #111827; font-family: Arial, Helvetica, sans-serif; font-size: 21px; font-weight: 700; }
+      .small { fill: #374151; font-family: Arial, Helvetica, sans-serif; font-size: 15px; }
+      .note { fill: #111827; font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 700; }
+      .arrow { stroke: #2563eb; stroke-width: 4; fill: none; marker-end: url(#arrowhead); }
+      .connector { stroke: #64748b; stroke-width: 2; stroke-dasharray: 8 7; fill: none; }
+      @media (prefers-color-scheme: dark) {
+        .bg { fill: #0f172a; }
+        .panel { fill: #111827; stroke: #e5e7eb; }
+        .panel-soft { fill: #172554; stroke: #e5e7eb; }
+        .title, .label, .note { fill: #f9fafb; }
+        .subtitle, .small { fill: #d1d5db; }
+        .connector { stroke: #94a3b8; }
+      }
+    </style>
+    <marker id="arrowhead" markerWidth="12" markerHeight="12" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1080" height="620" rx="0"/>
+
+  <text class="title" x="540" y="52" text-anchor="middle">Security Engineering Portfolio Architecture</text>
+  <text class="subtitle" x="540" y="82" text-anchor="middle">Independent repositories, connected by findings and reporting concepts</text>
+
+  <rect class="panel" x="55" y="125" width="290" height="132" rx="10"/>
+  <text class="label" x="200" y="162" text-anchor="middle">SaaS Security</text>
+  <text class="label" x="200" y="189" text-anchor="middle">Posture Monitor</text>
+  <text class="small" x="200" y="222" text-anchor="middle">SaaS findings</text>
+  <text class="small" x="200" y="244" text-anchor="middle">Configuration, identity, app risk</text>
+
+  <rect class="panel" x="395" y="125" width="290" height="132" rx="10"/>
+  <text class="label" x="540" y="162" text-anchor="middle">Snowflake Data</text>
+  <text class="label" x="540" y="189" text-anchor="middle">Security Monitor</text>
+  <text class="small" x="540" y="222" text-anchor="middle">Snowflake findings</text>
+  <text class="small" x="540" y="244" text-anchor="middle">Users, roles, grants, policies</text>
+
+  <rect class="panel" x="735" y="125" width="290" height="132" rx="10"/>
+  <text class="label" x="880" y="162" text-anchor="middle">Identity &amp; Access</text>
+  <text class="label" x="880" y="189" text-anchor="middle">Governance Automation</text>
+  <text class="small" x="880" y="222" text-anchor="middle">IAM findings</text>
+  <text class="small" x="880" y="244" text-anchor="middle">Privilege, guests, apps, reviews</text>
+
+  <path class="connector" d="M200 257 C200 318 350 326 445 356"/>
+  <path class="connector" d="M540 257 L540 346"/>
+  <path class="connector" d="M880 257 C880 318 730 326 635 356"/>
+  <path class="arrow" d="M540 338 L540 384"/>
+
+  <rect class="panel-soft" x="215" y="385" width="650" height="118" rx="12"/>
+  <text class="label" x="540" y="425" text-anchor="middle">Compliance Evidence &amp; Security Reporting Dashboard</text>
+  <text class="small" x="540" y="459" text-anchor="middle">Compliance evidence, risk, remediation and reporting</text>
+  <text class="small" x="540" y="482" text-anchor="middle">Offline sample consolidation where direct orchestration is not implemented</text>
+
+  <rect class="panel" x="145" y="535" width="790" height="52" rx="8"/>
+  <text class="note" x="540" y="558" text-anchor="middle">Boundary note</text>
+  <text class="small" x="540" y="580" text-anchor="middle">Repositories remain independent; integration is offline or conceptual unless implemented in a specialist repository.</text>
+</svg>

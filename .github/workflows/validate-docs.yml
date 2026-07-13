@@ -1,0 +1,189 @@
+name: Validate documentation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  validate-docs:
+    name: Validate Markdown and repository links
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Lightweight Markdown validation
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          markdown_count=0
+
+          while IFS= read -r file; do
+            markdown_count=$((markdown_count + 1))
+            echo "Checking ${file}"
+
+            if grep -n $'\t' "$file"; then
+              echo "Tabs are not allowed in Markdown files: ${file}"
+              exit 1
+            fi
+
+            if grep -nE '[[:blank:]]$' "$file"; then
+              echo "Trailing whitespace found in ${file}"
+              exit 1
+            fi
+
+            if ! grep -qE '^# ' "$file"; then
+              echo "Markdown file must include one top-level heading: ${file}"
+              exit 1
+            fi
+          done < <(find . -path ./.git -prune -o -name '*.md' -print | sort)
+
+          if [ "$markdown_count" -eq 0 ]; then
+            echo "No Markdown files found."
+            exit 1
+          fi
+
+      - name: Validate repository URLs and removed placeholders
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          removed_placeholder_prefix="REPO""_URL""_"
+
+          if grep -R --exclude-dir=.git -q "$removed_placeholder_prefix" .; then
+            echo "Removed repository URL placeholder token still present."
+            exit 1
+          fi
+
+          required_urls=(
+            "https://github.com/Ibraheemolasupogit/saas-security-posture-monitor"
+            "https://github.com/Ibraheemolasupogit/snowflake-data-security-monitor"
+            "https://github.com/Ibraheemolasupogit/identity-access-governance-automation"
+            "https://github.com/Ibraheemolasupogit/compliance-evidence-security-dashboard"
+          )
+
+          for url in "${required_urls[@]}"; do
+            if ! grep -R --include='*.md' --exclude-dir=.git -q "$url" .; then
+              echo "Missing required repository URL: ${url}"
+              exit 1
+            fi
+
+            if [[ ! "$url" =~ ^https://github\.com/Ibraheemolasupogit/[a-z0-9-]+$ ]]; then
+              echo "Repository URL is not validly formatted: ${url}"
+              exit 1
+            fi
+          done
+
+      - name: Validate SVG and YAML
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          svg_path="assets/security-engineering-portfolio-architecture.svg"
+          if [ ! -f "$svg_path" ]; then
+            echo "Missing architecture SVG: ${svg_path}"
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          ET.parse("assets/security-engineering-portfolio-architecture.svg")
+          PY
+
+          ruby -e "require 'yaml'; YAML.load_file('.github/workflows/validate-docs.yml')"
+
+      - name: Validate local Markdown links
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          root = pathlib.Path(".").resolve()
+          link_pattern = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+          failures = []
+
+          for markdown_file in sorted(root.rglob("*.md")):
+              if ".git" in markdown_file.parts:
+                  continue
+              text = markdown_file.read_text(encoding="utf-8")
+              for target in link_pattern.findall(text):
+                  clean_target = target.split("#", 1)[0]
+                  if not clean_target:
+                      continue
+                  if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", clean_target):
+                      continue
+
+                  candidate = (markdown_file.parent / clean_target).resolve()
+                  try:
+                      candidate.relative_to(root)
+                  except ValueError:
+                      failures.append(f"{markdown_file}: link leaves repository: {target}")
+                      continue
+
+                  if not candidate.exists():
+                      failures.append(f"{markdown_file}: missing local link target: {target}")
+
+          if failures:
+              print("\n".join(failures))
+              sys.exit(1)
+          PY
+
+      - name: Prevent prohibited repository patterns
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          prohibited_paths=(
+            .gitmodules
+            Dockerfile
+            docker-compose.yml
+            pyproject.toml
+            requirements.txt
+            package.json
+            terraform
+            src
+            app
+            dashboard
+            data
+            outputs
+            reports
+          )
+
+          for path in "${prohibited_paths[@]}"; do
+            if [ -e "$path" ]; then
+              echo "Prohibited foundation file or directory found: ${path}"
+              exit 1
+            fi
+          done
+
+          local_mac_path="/""Users/"
+          if grep -R --exclude-dir=.git -n "$local_mac_path" .; then
+            echo "Absolute local Mac path found in repository files."
+            exit 1
+          fi
+
+          unsupported_claims=(
+            "enterprise""-grade"
+            "production""-ready"
+            "fully ""automated"
+            "end-to-end ""live integration"
+          )
+
+          for claim in "${unsupported_claims[@]}"; do
+            if grep -R --exclude-dir=.git -in "$claim" .; then
+              echo "Unsupported implementation claim found: ${claim}"
+              exit 1
+            fi
+          done
